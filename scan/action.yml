@@ -1,5 +1,6 @@
 name: "Infracost Scan"
 description: "Scan infrastructure code and upload baseline cost data to the Infracost dashboard."
+
 inputs:
   api-key:
     description: "Infracost API key for authentication."
@@ -21,6 +22,7 @@ inputs:
     description: "GitHub API token used to download the scanner binary."
     required: false
     default: ${{ github.token }}
+
 runs:
   using: composite
   steps:
@@ -52,7 +54,8 @@ runs:
           local name="$1"
           local value="$2"
           local delimiter
-          delimiter="ghadelimiter_${RANDOM}_${RANDOM}_${RANDOM}_${RANDOM}"
+          delimiter="ghadelimiter_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+          value="$(printf '%s' "$value" | tr -d '\n\r')"
 
           {
             printf '%s<<%s\n' "$name" "$delimiter"
@@ -71,6 +74,7 @@ runs:
         fi
         write_output "version" "$VERSION"
         write_output "tag" "scanner/v${VERSION}"
+
     - name: Download scanner
       shell: bash
       env:
@@ -96,7 +100,8 @@ runs:
         mkdir -p "$(dirname "$DEST")"
         tar -xzf "${RUNNER_TEMP}/${ARCHIVE}" -C "$RUNNER_TEMP"
         chmod +x "$DEST"
-        echo "${RUNNER_TEMP}" >> $GITHUB_PATH
+        printf '%s\n' "$(printf '%s' "$RUNNER_TEMP" | tr -d '\n\r')" >> "$GITHUB_PATH"
+
     - name: Derive context
       id: context
       shell: bash
@@ -107,7 +112,8 @@ runs:
           local name="$1"
           local value="$2"
           local delimiter
-          delimiter="ghadelimiter_${RANDOM}_${RANDOM}_${RANDOM}_${RANDOM}"
+          delimiter="ghadelimiter_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+          value="$(printf '%s' "$value" | tr -d '\n\r')"
 
           {
             printf '%s<<%s\n' "$name" "$delimiter"
@@ -123,6 +129,7 @@ runs:
         fi
 
         write_output "repo-url" "$REPO_URL"
+
     - name: Run scanner
       shell: bash
       env:
