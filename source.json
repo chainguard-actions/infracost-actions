@@ -1,6 +1,11 @@
 {
   "owner": "infracost",
   "repo": "actions",
-  "version": "",
-  "url": "https://github.com/infracost/actions"
+  "version": "v5.0.2",
+  "commit_sha": "57439dfedd082925ec2ea437469312b772518f17",
+  "url": "https://github.com/infracost/actions",
+  "policy_sha": "374911c4be584df24e6da57af2d990570ef0f859",
+  "test_policy_sha": "843adf9e4b8f85d0c08b27b9d0b09dd094b54702",
+  "test_agent_version": "2",
+  "harden_agent_version": "2"
 }
